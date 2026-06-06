@@ -92,8 +92,9 @@ function updateUI() {
             [1, 11, 12, 13, 14, 15, 16, 4, 5, 6, 7, 8].forEach(id => {
                 let bData = BUILD_DATA[id];
                 let btn = document.createElement('div'); btn.className = 'action-btn';
-                let label = (id === 1) ? '拖拽木墙' : bData.name;
-                btn.innerHTML = `${label} <span class="btn-cost">${bData.cost} G${id === 1 ? '/格' : ''}</span>`;
+                let isWallDrag = [1, 11, 12].includes(id);
+                let label = isWallDrag ? '拖拽' + bData.name : bData.name;
+                btn.innerHTML = `${label} <span class="btn-cost">${bData.cost} G${isWallDrag ? '/格' : ''}</span>`;
                 btn.onclick = () => { gameState.currentBuildType = id; updateUI(); };
                 actions.appendChild(btn);
             });

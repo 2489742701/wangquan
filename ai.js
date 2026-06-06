@@ -1,5 +1,7 @@
 // --- AI 逻辑与更新流 ---
+let frameCounter = 0;
 function update() {
+    frameCounter++;
     let edgeSpeed = 8 / camera.zoom;
     let mx = camera.mouseX || 0, my = camera.mouseY || 0;
     if (mx < 30) camera.x -= edgeSpeed; if (mx > canvas.width - 30) camera.x += edgeSpeed;
@@ -9,7 +11,6 @@ function update() {
     gameState.buildings.forEach(b => {
         if (b.isBuilt && b.queue && b.queue.length > 0) {
             b.prodTimer++;
-            if (b.selected) updateUI();
             if (b.prodTimer >= b.prodMax) {
                 let task = b.queue.shift();
                 let uData = UNIT_DATA[task.type] || UNIT_DATA.villager;
@@ -24,8 +25,8 @@ function update() {
                 gameState.units.push(newUnit);
                 if (b.queue.length > 0) { b.prodTimer = 0; b.prodMax = b.queue[0].time; }
                 else { b.prodTimer = 0; b.prodMax = 0; }
-            if (b.selected && b.prodTimer % 10 === 0) updateUI();
             }
+            if (b.selected && frameCounter % 10 === 0) updateUI();
         }
         if (b.isArmed && b.isBuilt && b.team === 1) {
             let bcx = b.lx + b.data.w / 2, bcy = b.ly + b.data.h / 2;
@@ -91,25 +92,28 @@ function update() {
                 case 'mining':
                     let mine = gameState.buildings.find(b => b.id === unit.targetId);
                     if (mine && mine.goldLeft > 0) {
+                        unit.lastTargetId = mine.id;
                         unit.timer--;
                         if (unit.timer <= 0) {
                             mine.goldLeft -= 10; unit.gold = true; unit.state = 'moving_to_base';
                             if (mine.selected) updateUI();
                             let base = gameState.buildings.find(b => b.typeId === 2 && b.team === 1);
-                            if (base) unit.path = findPath(unit.wx, unit.wy, base.lx, base.ly);
+                            if (base) { unit.targetId = base.id; unit.path = findPath(unit.wx, unit.wy, base.lx, base.ly); }
                             if (mine.goldLeft <= 0) { mapGrid[mine.lx][mine.ly] = 0; gameState.buildings = gameState.buildings.filter(b => b.id !== mine.id); updateUI(); }
                         }
                     } else unit.state = 'idle';
                     break;
                 case 'moving_to_base':
-                    let base = gameState.buildings.find(b => b.typeId === 2 && b.team === 1);
-                    if (base && Math.hypot(base.lx - unit.wx, base.ly - unit.wy) < 3) {
+                    let base = gameState.buildings.find(b => b.id === unit.targetId && b.typeId === 2);
+                    if (!base) base = gameState.buildings.find(b => b.typeId === 2 && b.team === 1);
+                    if (base && Math.hypot(base.lx + 1 - unit.wx, base.ly + 1 - unit.wy) < 3) {
                         if (unit.gold) { globalGold += 10; document.getElementById('gold-count').innerText = globalGold; unit.gold = false; addFloatingText(base.lx, base.ly, '+10', '#f1c40f'); }
-                        let prevMine = gameState.buildings.find(b => b.id === unit.targetId && b.typeId === 3 && b.goldLeft > 0);
+                        let prevMine = gameState.buildings.find(b => b.id === unit.lastTargetId && b.goldLeft > 0);
                         if (prevMine) {
-                            unit.state = 'moving_to_mine'; unit.path = findPath(unit.wx, unit.wy, prevMine.lx, prevMine.ly);
+                            unit.state = 'moving_to_mine'; unit.targetId = prevMine.id;
+                            unit.path = findPath(unit.wx, unit.wy, prevMine.lx, prevMine.ly);
                         } else {
-                            unit.state = 'idle';
+                            unit.state = 'idle'; unit.lastTargetId = null;
                         }
                     }
                     break;
@@ -127,6 +131,9 @@ function update() {
                                 spawnParticles(tbC.lx, tbC.ly, '#7f8c8d', 3, false);
                                 addFloatingText(tbC.lx, tbC.ly, '-10', '#e67e22');
                                 if (tbC.hp <= 0) {
+                                    let goldGain = tbC.data.type === 'tree' ? 5 : 7;
+                                    globalGold += goldGain; document.getElementById('gold-count').innerText = globalGold;
+                                    addFloatingText(tbC.lx, tbC.ly, '+' + goldGain, '#f1c40f');
                                     mapGrid[tbC.lx][tbC.ly] = 0;
                                     gameState.buildings = gameState.buildings.filter(b => b.id !== tbC.id);
                                     spawnParticles(tbC.lx, tbC.ly, '#7f8c8d', 10, true);
@@ -234,6 +241,23 @@ function update() {
         p.life--;
     });
     gameState.particles = gameState.particles.filter(p => p.life > 0);
+
+    // --- 单位排斥力 (防止重叠, 每2帧计算一次) ---
+    if (frameCounter % 2 === 0) {
+        for (let i = 0; i < gameState.units.length; i++) {
+            for (let j = i + 1; j < gameState.units.length; j++) {
+                let u1 = gameState.units[i], u2 = gameState.units[j];
+                if (u1.state === 'dead' || u2.state === 'dead') continue;
+                let dx = u1.wx - u2.wx, dy = u1.wy - u2.wy;
+                let dist = Math.hypot(dx, dy);
+                if (dist > 0 && dist < 0.8) {
+                    let f = (0.8 - dist) * 0.1;
+                    u1.wx += (dx / dist) * f; u1.wy += (dy / dist) * f;
+                    u2.wx -= (dx / dist) * f; u2.wy -= (dy / dist) * f;
+                }
+            }
+        }
+    }
 
     // 周期经济结算
     tickTimer++;

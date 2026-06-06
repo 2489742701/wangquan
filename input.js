@@ -7,7 +7,8 @@ window.addEventListener('mousedown', e => {
         camera.lastY = e.clientY;
         e.preventDefault();
     } else if (e.button === 0) {
-        if (gameState.currentBuildType === 1) {
+        let isWallDrag = [1, 11, 12].includes(gameState.currentBuildType);
+        if (isWallDrag) {
             gameState.isDraggingWall = true;
             gameState.wallStartG = getGrid(e.clientX, e.clientY);
             gameState.wallDragPoints = [gameState.wallStartG];
@@ -27,9 +28,15 @@ window.addEventListener('mousemove', e => {
         camera.x -= (e.clientX - camera.lastX) / camera.zoom; camera.y -= (e.clientY - camera.lastY) / camera.zoom;
         camera.lastX = e.clientX; camera.lastY = e.clientY; return;
     }
-    let currG = getGrid(e.clientX, e.clientY);
+    let gridPos = getGrid(e.clientX, e.clientY);
+    if (gameState.currentBuildType && !gameState.isDraggingWall) {
+        gameState.ghostPos = gridPos;
+    }
     if (gameState.isDraggingWall) {
-        gameState.wallDragPoints = getLinePoints(gameState.wallStartG.x, gameState.wallStartG.y, currG.x, currG.y);
+        let lastPoint = gameState.wallDragPoints[gameState.wallDragPoints.length - 1];
+        if (gridPos.x !== lastPoint.x || gridPos.y !== lastPoint.y) {
+            gameState.wallDragPoints = getLinePoints(gameState.wallStartG.x, gameState.wallStartG.y, gridPos.x, gridPos.y);
+        }
     } else if (gameState.selectionBox.active) {
         gameState.selectionBox.endX = e.clientX; gameState.selectionBox.endY = e.clientY;
     }
@@ -46,29 +53,74 @@ window.addEventListener('mouseup', e => {
     if (e.button === 0) {
         if (gameState.isDraggingWall) {
             gameState.isDraggingWall = false;
-            let cost = gameState.wallDragPoints.length * BUILD_DATA[1].cost;
+            let wallType = gameState.currentBuildType;
+            let cost = gameState.wallDragPoints.length * BUILD_DATA[wallType].cost;
             if (globalGold >= cost) {
                 globalGold -= cost; document.getElementById('gold-count').innerText = globalGold;
                 let groupId = Date.now();
-                gameState.wallDragPoints.forEach(p => { if(mapGrid[p.x][p.y] === 0) addBuilding(1, p.x, p.y, 1, false, 0, groupId); });
+                let newBuildings = [];
+                gameState.wallDragPoints.forEach(p => { if(mapGrid[p.x] && mapGrid[p.x][p.y] === 0) newBuildings.push(addBuilding(wallType, p.x, p.y, 1, false, 0, groupId)); });
+                let idleVillagers = gameState.units.filter(u => u.type === 'villager' && u.team === 1 && (u.state === 'idle' || u.state === 'moving'));
+                newBuildings.forEach(nb => {
+                    let nearest = idleVillagers.sort((a, b) => Math.hypot(a.wx - nb.lx, a.wy - nb.ly) - Math.hypot(b.wx - nb.lx, b.wy - nb.ly))[0];
+                    if (nearest) {
+                        nearest.state = 'building'; nearest.targetId = nb.id;
+                        nearest.path = findPath(nearest.wx, nearest.wy, nb.lx, nb.ly);
+                        idleVillagers = idleVillagers.filter(v => v.id !== nearest.id);
+                    }
+                });
                 gameState.currentBuildType = null; updateUI();
             }
             gameState.wallDragPoints = [];
+            gameState.ghostPos = null;
         } else if (gameState.currentBuildType) {
             let bData = BUILD_DATA[gameState.currentBuildType];
             let gPos = getGrid(e.clientX, e.clientY);
+
+            // 城门自动对齐墙壁方向
+            if (bData.type === 'gate') {
+                let hasWallX = false, hasWallY = false;
+                for (let d = -2; d <= 2; d++) {
+                    if (d === 0) continue;
+                    let bx = gameState.buildings.find(b => b.data.category === 'wall' && b.lx === gPos.x + d && b.ly === gPos.y);
+                    let by = gameState.buildings.find(b => b.data.category === 'wall' && b.lx === gPos.x && b.ly === gPos.y + d);
+                    if (bx) hasWallX = true;
+                    if (by) hasWallY = true;
+                }
+                if (hasWallY && !hasWallX) {
+                    bData = Object.assign({}, bData, { w: 1, h: 3 });
+                }
+            }
+
             let canPlace = true;
             for(let i=0; i<bData.w; i++) for(let j=0; j<bData.h; j++) {
-                if(gPos.x+i<0 || gPos.y+j<0 || gPos.x+i>=MAP_SIZE || gPos.y+j>=MAP_SIZE || mapGrid[gPos.x+i][gPos.y+j]!==0) canPlace=false;
+                if(gPos.x+i<0 || gPos.y+j<0 || gPos.x+i>=MAP_SIZE || gPos.y+j>=MAP_SIZE) { canPlace=false; continue; }
+                let gridVal = mapGrid[gPos.x+i][gPos.y+j];
+                if (bData.type === 'gate' && gridVal !== 0) {
+                    let existingB = gameState.buildings.find(b => b.lx === gPos.x+i && b.ly === gPos.y+j && b.data.category === 'wall');
+                    if (!existingB) canPlace = false;
+                } else if (gridVal !== 0) {
+                    canPlace = false;
+                }
             }
             if(canPlace && globalGold >= bData.cost) {
                 globalGold -= bData.cost; document.getElementById('gold-count').innerText = globalGold;
+                // 城门覆盖已有墙壁
+                if (bData.type === 'gate') {
+                    for(let i=0; i<bData.w; i++) for(let j=0; j<bData.h; j++) {
+                        let existingB = gameState.buildings.find(b => b.lx === gPos.x+i && b.ly === gPos.y+j && b.data.category === 'wall');
+                        if (existingB) {
+                            gameState.buildings = gameState.buildings.filter(b => b.id !== existingB.id);
+                        }
+                    }
+                }
                 let newB = addBuilding(gameState.currentBuildType, gPos.x, gPos.y, 1, false);
+                if (bData.w === 1 && bData.h === 3) { newB.data = Object.assign({}, BUILD_DATA[13], { w: 1, h: 3 }); }
                 gameState.units.filter(u => u.selected && u.type === 'villager' && u.team === 1).forEach(u => {
                     u.state = 'building'; u.targetId = newB.id;
                     u.path = findPath(u.wx, u.wy, gPos.x, gPos.y);
                 });
-                gameState.currentBuildType = null; updateUI();
+                gameState.currentBuildType = null; gameState.ghostPos = null; updateUI();
             }
         } else if (gameState.selectionBox.active) {
             gameState.selectionBox.active = false;
@@ -163,7 +215,7 @@ window.addEventListener('contextmenu', e => {
     if (selU.length === 0) return;
     let mineB = gameState.buildings.find(b => b.typeId === 3 && b.goldLeft > 0 && Math.hypot(b.lx - g.x, b.ly - g.y) < 1.5);
     if (mineB && selU.some(u => u.type === 'villager')) {
-        selU.filter(u => u.type === 'villager').forEach(u => { u.state = 'moving_to_mine'; u.targetId = mineB.id; u.path = findPath(u.wx, u.wy, mineB.lx, mineB.ly); });
+        selU.filter(u => u.type === 'villager').forEach(u => { u.state = 'moving_to_mine'; u.targetId = mineB.id; u.lastTargetId = mineB.id; u.path = findPath(u.wx, u.wy, mineB.lx, mineB.ly); });
         return;
     }
     let treeB = gameState.buildings.find(b => b.data.type === 'tree' && Math.hypot(b.lx - g.x, b.ly - g.y) < 1.5);
@@ -172,8 +224,8 @@ window.addEventListener('contextmenu', e => {
         return;
     }
     let rockB = gameState.buildings.find(b => b.data.type === 'rock' && Math.hypot(b.lx - g.x, b.ly - g.y) < 1.5);
-    if (rockB) {
-        selU.forEach(u => { u.state = 'moving'; u.path = findPath(u.wx, u.wy, g.x, g.y); });
+    if (rockB && selU.some(u => u.type === 'villager')) {
+        selU.filter(u => u.type === 'villager').forEach(u => { u.state = 'chopping'; u.targetId = rockB.id; u.path = findPath(u.wx, u.wy, rockB.lx, rockB.ly); u.atkTimer = 0; });
         return;
     }
     let targetB = gameState.buildings.find(b => b.typeId === 10 && b.lx === g.x && b.ly === g.y);

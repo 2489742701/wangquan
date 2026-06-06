@@ -37,7 +37,15 @@ function loadSprite(unitKey) {
     });
 }
 
-['villager', 'soldier', 'knight'].forEach(k => loadSprite(k));
+function initAllSprites() {
+    let spriteKeys = [
+        'villager', 'soldier', 'soldier_heavy', 'knight', 'knight_light',
+        'archer', 'mage', 'scout', 'scout_small',
+        'treasure_hunter', 'mercenary', 'robot', 'robot_soldier'
+    ];
+    spriteKeys.forEach(k => loadSprite(k));
+}
+initAllSprites();
 
 function getSpriteFrame(unit) {
     let key = unit.type;
@@ -52,59 +60,123 @@ function getSpriteFrame(unit) {
 // --- 美术资产管理器 (预留给 AI 贴图) ---
 const ASSETS = {};
 
-// 绘制单体建筑 (支持贴图回退到几何体)
+// --- 静态地图缓存 (Offscreen Canvas) ---
+const mapCanvas = document.createElement('canvas');
+mapCanvas.width = MAP_SIZE * TILE_W;
+mapCanvas.height = MAP_SIZE * TILE_H;
+const mapCtx = mapCanvas.getContext('2d');
+mapCtx.imageSmoothingEnabled = false;
+let mapDirty = true;
+
+function preRenderMap() {
+    mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
+    for (let r = 0; r < MAP_SIZE; r++) {
+        for (let c = 0; c < MAP_SIZE; c++) {
+            let sx = (c - r) * (TILE_W / 2) + mapCanvas.width / 2;
+            let sy = (c + r) * (TILE_H / 2) + 100;
+            let shade = (r * 7 + c * 3) % 3;
+            let colors = ['#1a7a40', '#166b35', '#126030'];
+            mapCtx.beginPath();
+            mapCtx.moveTo(sx, sy - TILE_H / 2); mapCtx.lineTo(sx + TILE_W / 2, sy);
+            mapCtx.lineTo(sx, sy + TILE_H / 2); mapCtx.lineTo(sx - TILE_W / 2, sy);
+            mapCtx.fillStyle = colors[shade]; mapCtx.fill();
+            mapCtx.strokeStyle = 'rgba(255,255,255,0.05)'; mapCtx.stroke();
+        }
+    }
+    mapDirty = false;
+}
+preRenderMap();
+
+// 绘制单体建筑 (分层几何体，工业要塞风格)
 function drawBuilding(b, ratio) {
     let ptsB = [{x:b.lx, y:b.ly}, {x:b.lx+b.data.w, y:b.ly}, {x:b.lx+b.data.w, y:b.ly+b.data.h}, {x:b.lx, y:b.ly+b.data.h}].map(p => ({
         x: (p.x - p.y) * (TILE_W / 2), y: (p.x + p.y) * (TILE_H / 2)
     }));
-    
-    // 【贴图占位符逻辑】
+
+    function drawPart(lx, ly, w, h, height, cSide, cTop) {
+        let pts = [{x:lx, y:ly}, {x:lx+w, y:ly}, {x:lx+w, y:ly+h}, {x:lx, y:ly+h}].map(p => ({
+            x: (p.x - p.y) * (TILE_W / 2), y: (p.x + p.y) * (TILE_H / 2)
+        }));
+        let topPts = pts.map(p => ({ x: p.x, y: p.y - height }));
+        ctx.fillStyle = cSide; ctx.beginPath(); ctx.moveTo(pts[3].x, pts[3].y); ctx.lineTo(pts[2].x, pts[2].y); ctx.lineTo(topPts[2].x, topPts[2].y); ctx.lineTo(topPts[3].x, topPts[3].y); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cSide; ctx.beginPath(); ctx.moveTo(pts[2].x, pts[2].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(topPts[1].x, topPts[1].y); ctx.lineTo(topPts[2].x, topPts[2].y); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cTop; ctx.beginPath(); ctx.moveTo(topPts[0].x, topPts[0].y); ctx.lineTo(topPts[1].x, topPts[1].y); ctx.lineTo(topPts[2].x, topPts[2].y); ctx.lineTo(topPts[3].x, topPts[3].y); ctx.fill(); ctx.stroke();
+    }
+
     if (ASSETS[b.data.type] && ASSETS[b.data.type].complete) {
-        ctx.drawImage(ASSETS[b.data.type], ptsB[0].x - 64, ptsB[0].y - 128); 
+        ctx.drawImage(ASSETS[b.data.type], ptsB[0].x - 64, ptsB[0].y - 128);
     } else if (b.data.type === 'rock') {
         let cx = (ptsB[0].x + ptsB[2].x) / 2, cy = (ptsB[0].y + ptsB[2].y) / 2 - 10;
-        ctx.fillStyle = b.data.colorS;
+        ctx.fillStyle = '#7f8c8d'; ctx.strokeStyle = '#555';
         ctx.beginPath(); ctx.ellipse(cx, cy, 25, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = b.data.colorT;
+        ctx.fillStyle = '#95a5a6';
         ctx.beginPath(); ctx.ellipse(cx, cy - 5, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#bdc3c7';
+        ctx.beginPath(); ctx.ellipse(cx - 5, cy - 3, 6, 4, -0.3, 0, Math.PI * 2); ctx.fill();
     } else if (b.data.type === 'tree') {
         let bx = (ptsB[0].x + ptsB[2].x) / 2, by = ptsB[0].y;
-        ctx.fillStyle = '#5d4037';
-        ctx.fillRect(bx - 4, by - 30, 8, 30);
-        ctx.fillStyle = '#1a7a40';
-        ctx.beginPath();
-        ctx.moveTo(bx, by - 60); ctx.lineTo(bx + 20, by - 30); ctx.lineTo(bx, by - 20); ctx.lineTo(bx - 20, by - 30);
-        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#5d4037'; ctx.fillRect(bx - 3, by - 35, 6, 35);
+        ctx.fillStyle = '#2e7d32';
+        ctx.beginPath(); ctx.moveTo(bx, by - 65); ctx.lineTo(bx + 18, by - 35); ctx.lineTo(bx, by - 25); ctx.lineTo(bx - 18, by - 35); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1b5e20';
+        ctx.beginPath(); ctx.moveTo(bx, by - 55); ctx.lineTo(bx + 12, by - 35); ctx.lineTo(bx, by - 28); ctx.lineTo(bx - 12, by - 35); ctx.closePath(); ctx.fill();
     } else if (b.data.type === 'gate') {
-        let cx = (ptsB[0].x + ptsB[2].x) / 2, by = ptsB[0].y;
-        let ch = b.data.height * ratio;
-        ctx.fillStyle = b.data.colorS;
-        ctx.fillRect(cx - 10, by - ch - 5, 5, ch + 5);
-        ctx.fillRect(cx + 5, by - ch - 5, 5, ch + 5);
-        ctx.fillStyle = b.data.colorT;
-        ctx.fillRect(cx - 10, by - ch - 5, 20, 4);
+        let h = b.data.height * ratio;
+        drawPart(b.lx, b.ly, 1, 1, h * 0.8, b.data.colorS, b.data.colorS);
+        drawPart(b.lx - 0.05, b.ly - 0.05, 1.1, 1.1, h * 0.2, b.data.colorT, b.data.colorT);
         if (b.isLocked) {
-            ctx.fillStyle = '#5D4037';
-            ctx.fillRect(cx - 5, by - ch, 10, ch);
+            let cx = (ptsB[0].x + ptsB[2].x) / 2, by = ptsB[0].y;
+            ctx.fillStyle = '#5D4037'; ctx.fillRect(cx - 4, by - h * 0.7, 8, h * 0.6);
         }
     } else if (b.data.type === 'tower') {
-        let cx = (ptsB[0].x + ptsB[2].x) / 2, by = ptsB[0].y;
-        let ch = b.data.height * ratio;
-        ctx.fillStyle = b.data.colorS;
-        ctx.fillRect(cx - 6, by - ch, 12, ch);
-        ctx.fillStyle = b.data.colorT;
-        ctx.fillRect(cx - 10, by - ch - 5, 20, 8);
+        let h = b.data.height * ratio;
+        drawPart(b.lx - 0.2, b.ly - 0.2, 1.4, 1.4, h * 0.15, '#2c3e50', '#34495e');
+        drawPart(b.lx + 0.15, b.ly + 0.15, 0.7, 0.7, h * 0.45, '#34495e', '#7f8c8d');
+        drawPart(b.lx - 0.2, b.ly - 0.2, 1.4, 1.4, h * 0.1, '#9a352a', '#c0392b');
+        drawPart(b.lx + 0.15, b.ly + 0.15, 0.7, 0.7, h * 0.3, '#c0392b', '#e74c3c');
+        let sx = (b.lx - b.ly) * (TILE_W / 2);
+        let sy = (b.lx + b.ly) * (TILE_H / 2) - h * 0.5;
+        ctx.fillStyle = '#111'; ctx.fillRect(sx - 4, sy - 4, 8, 8);
         if (b.data.attack > 0) {
-            ctx.fillStyle = '#e74c3c';
-            ctx.fillRect(cx - 2, by - ch + 5, 4, 4);
+            ctx.fillStyle = '#e74c3c'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
         }
+    } else if (b.data.category === 'wall' && b.data.type !== 'gate') {
+        let h = b.data.height * ratio;
+        drawPart(b.lx, b.ly, 1, 1, h * 0.7, b.data.colorS, b.data.colorS);
+        drawPart(b.lx - 0.05, b.ly - 0.05, 1.1, 1.1, h * 0.3, b.data.colorT, b.data.colorT);
+        let cx = (ptsB[0].x + ptsB[2].x) / 2, cy = ptsB[0].y - h;
+        ctx.fillStyle = '#555'; ctx.fillRect(cx - 3, cy - 4, 6, 4);
+    } else if (b.data.type === 'base') {
+        let h = b.data.height * ratio;
+        drawPart(b.lx, b.ly, b.data.w, b.data.h, h * 0.6, '#2C3E50', '#34495E');
+        drawPart(b.lx + 0.5, b.ly + 0.5, b.data.w - 1, b.data.h - 1, h * 0.3, '#34495e', '#5d6d7e');
+        drawPart(b.lx + 1, b.ly + 1, b.data.w - 2, b.data.h - 2, h * 0.1, '#c0392b', '#e74c3c');
+        let cx = (ptsB[0].x + ptsB[2].x) / 2, cy = ptsB[0].y - h;
+        ctx.fillStyle = '#f1c40f'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('♛', cx, cy);
+    } else if (b.data.type === 'barracks') {
+        let h = b.data.height * ratio;
+        drawPart(b.lx, b.ly, b.data.w, b.data.h, h * 0.7, '#616A6B', '#7F8C8D');
+        drawPart(b.lx - 0.1, b.ly - 0.1, b.data.w + 0.2, b.data.h + 0.2, h * 0.15, '#7F8C8D', '#A04000');
+        drawPart(b.lx + 0.3, b.ly + 0.3, b.data.w - 0.6, b.data.h - 0.6, h * 0.15, '#c0392b', '#e74c3c');
+    } else if (b.data.type === 'factory') {
+        let h = b.data.height * ratio;
+        drawPart(b.lx, b.ly, b.data.w, b.data.h, h * 0.6, '#A04000', '#D35400');
+        drawPart(b.lx - 0.1, b.ly - 0.1, b.data.w + 0.2, b.data.h + 0.2, h * 0.2, '#7f8c8d', '#bdc3c7');
+        drawPart(b.lx + 0.2, b.ly, 0.3, b.data.h, h * 0.25, '#555', '#777');
+    } else if (b.data.type === 'resource') {
+        let h = b.data.height * ratio;
+        drawPart(b.lx, b.ly, 1, 1, h * 0.5, '#F39C12', '#F1C40F');
+        ctx.fillStyle = '#f1c40f';
+        let cx = (ptsB[0].x + ptsB[2].x) / 2, cy = ptsB[0].y - h * 0.6;
+        ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+    } else if (b.data.type === 'economy') {
+        let h = b.data.height * ratio;
+        drawPart(b.lx, b.ly, b.data.w, b.data.h, h * 0.8, b.data.colorS, b.data.colorT);
+        drawPart(b.lx - 0.05, b.ly - 0.05, b.data.w + 0.1, b.data.h + 0.1, h * 0.2, b.data.colorT, b.data.colorT);
     } else {
-        // 回退逻辑：代码绘制几何体
-        let ch = b.data.height * ratio;
-        let ptsT = ptsB.map(p => ({ x: p.x, y: p.y - ch }));
-        ctx.fillStyle = b.data.colorS; ctx.beginPath(); ctx.moveTo(ptsB[3].x, ptsB[3].y); ctx.lineTo(ptsB[2].x, ptsB[2].y); ctx.lineTo(ptsT[2].x, ptsT[2].y); ctx.lineTo(ptsT[3].x, ptsT[3].y); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = b.data.colorS; ctx.beginPath(); ctx.moveTo(ptsB[2].x, ptsB[2].y); ctx.lineTo(ptsB[1].x, ptsB[1].y); ctx.lineTo(ptsT[1].x, ptsT[1].y); ctx.lineTo(ptsT[2].x, ptsT[2].y); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = b.data.colorT; ctx.beginPath(); ctx.moveTo(ptsT[0].x, ptsT[0].y); ctx.lineTo(ptsT[1].x, ptsT[1].y); ctx.lineTo(ptsT[2].x, ptsT[2].y); ctx.lineTo(ptsT[3].x, ptsT[3].y); ctx.fill(); ctx.stroke();
+        let h = b.data.height * ratio;
+        drawPart(b.lx, b.ly, b.data.w, b.data.h, h, b.data.colorS, b.data.colorT);
     }
 }
 
@@ -116,12 +188,18 @@ function renderFrame(gameState) {
 
     let renderQ = [];
 
-    // 绘制地砖
-    for (let r = 0; r < MAP_SIZE; r++) {
-        for (let c = 0; c < MAP_SIZE; c++) {
+    // 绘制地砖 (视锥剔除)
+    let viewW = (canvas.width / 2) / camera.zoom + TILE_W * 2;
+    let viewH = (canvas.height / 2) / camera.zoom + TILE_H * 2;
+    let camMinX = camera.x - viewW, camMaxX = camera.x + viewW;
+    let camMinY = camera.y - viewH, camMaxY = camera.y + viewH;
+    let startC = Math.max(0, Math.floor((camMinX / (TILE_W/2) + camMinY / (TILE_H/2)) / 2) - 2);
+    let endC = Math.min(MAP_SIZE, Math.ceil((camMaxX / (TILE_W/2) + camMaxY / (TILE_H/2)) / 2) + 2);
+    let startR = Math.max(0, Math.floor((camMinY / (TILE_H/2) - camMaxX / (TILE_W/2)) / 2) - 2);
+    let endR = Math.min(MAP_SIZE, Math.ceil((camMaxY / (TILE_H/2) - camMinX / (TILE_W/2)) / 2) + 2);
+    for (let r = startR; r < endR; r++) {
+        for (let c = startC; c < endC; c++) {
             let sx = (c - r) * (TILE_W / 2), sy = (c + r) * (TILE_H / 2);
-            let viewW = 1200 / camera.zoom, viewH = 800 / camera.zoom;
-            if (sx < camera.x - viewW || sx > camera.x + viewW || sy < camera.y - viewH || sy > camera.y + viewH) continue;
             let shade = (r * 7 + c * 3) % 3;
             let colors = ['#1a7a40', '#166b35', '#126030'];
             ctx.beginPath(); ctx.moveTo(sx, sy - TILE_H/2); ctx.lineTo(sx + TILE_W/2, sy); ctx.lineTo(sx, sy + TILE_H/2); ctx.lineTo(sx - TILE_W/2, sy);
@@ -243,6 +321,17 @@ function renderFrame(gameState) {
             drawBuilding({lx: p.x, ly: p.y, data: BUILD_DATA[1]}, 1); 
         });
         ctx.globalAlpha = 1.0;
+    }
+
+    // 绘制建筑幻影 (非拖拽模式)
+    if (gameState.currentBuildType && !gameState.isDraggingWall && gameState.ghostPos) {
+        let gp = gameState.ghostPos;
+        let bData = BUILD_DATA[gameState.currentBuildType];
+        if (bData) {
+            ctx.globalAlpha = 0.5;
+            drawBuilding({lx: gp.x, ly: gp.y, data: bData}, 1);
+            ctx.globalAlpha = 1.0;
+        }
     }
 
     // 绘制弹道 (抛物线)
