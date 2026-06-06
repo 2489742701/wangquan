@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王权 RTS - 模块化工业引擎</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #0a0a0c; user-select: none; font-family: sans-serif; }
+        canvas { display: block; }
+        #top-bar { position: absolute; top: 0; left: 0; width: 100%; background: linear-gradient(to bottom, rgba(20,20,25,0.9), transparent); padding: 15px 20px; pointer-events: none; }
+        #gold-display { font-size: 22px; color: #f39c12; font-weight: bold; }
+        #bottom-panel { position: absolute; bottom: 0; left: 0; width: 100%; height: 160px; background: #181a1f; border-top: 3px solid #2c3e50; display: flex; padding: 15px; color: #ecf0f1; }
+        #info-section { flex: 1.2; border-right: 2px solid #2c3e50; padding-right: 20px; display: flex; flex-direction: column; justify-content: center; }
+        #info-title { font-size: 22px; font-weight: bold; margin-bottom: 8px; }
+        #info-desc { font-size: 13px; color: #95a5a6; line-height: 1.6; }
+        .bar-bg { width: 100%; height: 8px; background: #000; margin-top: 8px; border-radius: 4px; overflow: hidden; display: none; border: 1px solid #333; }
+        #hp-bar-fill { height: 100%; background: #27ae60; width: 100%; }
+        #prod-bar-fill { height: 100%; background: #e67e22; width: 0%; transition: width 0.1s linear; }
+        #action-section { flex: 2; padding-left: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-content: flex-start; }
+        .action-btn { background: #222b33; color: #ecf0f1; border: 1px solid #34495e; padding: 8px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; height: 55px; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 110px; }
+        .action-btn:hover { background: #2c3e50; border-color: #f39c12; }
+        .action-btn.active-build { background: #e67e22; border-color: #d35400; color: white; }
+        .btn-cost { color: #f1c40f; font-size: 0.8em; margin-top: 4px; font-weight: normal; }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" style="image-rendering: pixelated;"></canvas>
+    <div id="top-bar"><div id="gold-display">💰 帝国资金: <span id="gold-count">300</span> G</div></div>
+    <div id="bottom-panel">
+        <div id="info-section">
+            <div id="info-title" style="color: #bdc3c7;">系统就绪</div>
+            <div id="info-desc">模块化重构完成。</div>
+            <div class="bar-bg" id="hp-bar-bg"><div id="hp-bar-fill"></div></div>
+            <div class="bar-bg" id="prod-bar-bg"><div id="prod-bar-fill"></div></div>
+        </div>
+        <div id="action-section"></div>
+    </div>
+
+    <script src="renderer.js"></script>
+    <script src="data.js"></script>
+    <script src="ui.js"></script>
+    <script src="input.js"></script>
+    <script src="ai.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

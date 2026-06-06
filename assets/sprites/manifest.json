@@ -1,0 +1,340 @@
+{
+  "villager": {
+    "idle": [
+      "assets/sprites/villager/idle_0.png",
+      "assets/sprites/villager/idle_1.png",
+      "assets/sprites/villager/idle_2.png",
+      "assets/sprites/villager/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/villager/walk_0.png",
+      "assets/sprites/villager/walk_1.png",
+      "assets/sprites/villager/walk_2.png",
+      "assets/sprites/villager/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/villager/jump_0.png",
+      "assets/sprites/villager/jump_1.png",
+      "assets/sprites/villager/jump_2.png",
+      "assets/sprites/villager/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/villager/death_0.png",
+      "assets/sprites/villager/death_1.png",
+      "assets/sprites/villager/death_2.png",
+      "assets/sprites/villager/death_3.png"
+    ]
+  },
+  "soldier": {
+    "idle": [
+      "assets/sprites/soldier/idle_0.png",
+      "assets/sprites/soldier/idle_1.png",
+      "assets/sprites/soldier/idle_2.png",
+      "assets/sprites/soldier/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/soldier/walk_0.png",
+      "assets/sprites/soldier/walk_1.png",
+      "assets/sprites/soldier/walk_2.png",
+      "assets/sprites/soldier/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/soldier/jump_0.png",
+      "assets/sprites/soldier/jump_1.png",
+      "assets/sprites/soldier/jump_2.png",
+      "assets/sprites/soldier/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/soldier/death_0.png",
+      "assets/sprites/soldier/death_1.png",
+      "assets/sprites/soldier/death_2.png",
+      "assets/sprites/soldier/death_3.png"
+    ]
+  },
+  "soldier_heavy": {
+    "idle": [
+      "assets/sprites/soldier_heavy/idle_0.png",
+      "assets/sprites/soldier_heavy/idle_1.png",
+      "assets/sprites/soldier_heavy/idle_2.png",
+      "assets/sprites/soldier_heavy/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/soldier_heavy/walk_0.png",
+      "assets/sprites/soldier_heavy/walk_1.png",
+      "assets/sprites/soldier_heavy/walk_2.png",
+      "assets/sprites/soldier_heavy/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/soldier_heavy/jump_0.png",
+      "assets/sprites/soldier_heavy/jump_1.png",
+      "assets/sprites/soldier_heavy/jump_2.png",
+      "assets/sprites/soldier_heavy/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/soldier_heavy/death_0.png",
+      "assets/sprites/soldier_heavy/death_1.png",
+      "assets/sprites/soldier_heavy/death_2.png",
+      "assets/sprites/soldier_heavy/death_3.png"
+    ]
+  },
+  "knight": {
+    "idle": [
+      "assets/sprites/knight/idle_0.png",
+      "assets/sprites/knight/idle_1.png",
+      "assets/sprites/knight/idle_2.png",
+      "assets/sprites/knight/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/knight/walk_0.png",
+      "assets/sprites/knight/walk_1.png",
+      "assets/sprites/knight/walk_2.png",
+      "assets/sprites/knight/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/knight/jump_0.png",
+      "assets/sprites/knight/jump_1.png",
+      "assets/sprites/knight/jump_2.png",
+      "assets/sprites/knight/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/knight/death_0.png",
+      "assets/sprites/knight/death_1.png",
+      "assets/sprites/knight/death_2.png",
+      "assets/sprites/knight/death_3.png"
+    ]
+  },
+  "knight_light": {
+    "idle": [
+      "assets/sprites/knight_light/idle_0.png",
+      "assets/sprites/knight_light/idle_1.png",
+      "assets/sprites/knight_light/idle_2.png",
+      "assets/sprites/knight_light/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/knight_light/walk_0.png",
+      "assets/sprites/knight_light/walk_1.png",
+      "assets/sprites/knight_light/walk_2.png",
+      "assets/sprites/knight_light/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/knight_light/jump_0.png",
+      "assets/sprites/knight_light/jump_1.png",
+      "assets/sprites/knight_light/jump_2.png",
+      "assets/sprites/knight_light/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/knight_light/death_0.png",
+      "assets/sprites/knight_light/death_1.png",
+      "assets/sprites/knight_light/death_2.png",
+      "assets/sprites/knight_light/death_3.png"
+    ]
+  },
+  "archer": {
+    "idle": [
+      "assets/sprites/archer/idle_0.png",
+      "assets/sprites/archer/idle_1.png",
+      "assets/sprites/archer/idle_2.png",
+      "assets/sprites/archer/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/archer/walk_0.png",
+      "assets/sprites/archer/walk_1.png",
+      "assets/sprites/archer/walk_2.png",
+      "assets/sprites/archer/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/archer/jump_0.png",
+      "assets/sprites/archer/jump_1.png",
+      "assets/sprites/archer/jump_2.png",
+      "assets/sprites/archer/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/archer/death_0.png",
+      "assets/sprites/archer/death_1.png",
+      "assets/sprites/archer/death_2.png",
+      "assets/sprites/archer/death_3.png"
+    ]
+  },
+  "mage": {
+    "idle": [
+      "assets/sprites/mage/idle_0.png",
+      "assets/sprites/mage/idle_1.png",
+      "assets/sprites/mage/idle_2.png",
+      "assets/sprites/mage/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/mage/walk_0.png",
+      "assets/sprites/mage/walk_1.png",
+      "assets/sprites/mage/walk_2.png",
+      "assets/sprites/mage/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/mage/jump_0.png",
+      "assets/sprites/mage/jump_1.png",
+      "assets/sprites/mage/jump_2.png",
+      "assets/sprites/mage/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/mage/death_0.png",
+      "assets/sprites/mage/death_1.png",
+      "assets/sprites/mage/death_2.png",
+      "assets/sprites/mage/death_3.png"
+    ]
+  },
+  "scout": {
+    "idle": [
+      "assets/sprites/scout/idle_0.png",
+      "assets/sprites/scout/idle_1.png",
+      "assets/sprites/scout/idle_2.png",
+      "assets/sprites/scout/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/scout/walk_0.png",
+      "assets/sprites/scout/walk_1.png",
+      "assets/sprites/scout/walk_2.png",
+      "assets/sprites/scout/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/scout/jump_0.png",
+      "assets/sprites/scout/jump_1.png",
+      "assets/sprites/scout/jump_2.png",
+      "assets/sprites/scout/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/scout/death_0.png",
+      "assets/sprites/scout/death_1.png",
+      "assets/sprites/scout/death_2.png",
+      "assets/sprites/scout/death_3.png"
+    ]
+  },
+  "scout_small": {
+    "idle": [
+      "assets/sprites/scout_small/idle_0.png",
+      "assets/sprites/scout_small/idle_1.png",
+      "assets/sprites/scout_small/idle_2.png",
+      "assets/sprites/scout_small/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/scout_small/walk_0.png",
+      "assets/sprites/scout_small/walk_1.png",
+      "assets/sprites/scout_small/walk_2.png",
+      "assets/sprites/scout_small/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/scout_small/jump_0.png",
+      "assets/sprites/scout_small/jump_1.png",
+      "assets/sprites/scout_small/jump_2.png",
+      "assets/sprites/scout_small/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/scout_small/death_0.png",
+      "assets/sprites/scout_small/death_1.png",
+      "assets/sprites/scout_small/death_2.png",
+      "assets/sprites/scout_small/death_3.png"
+    ]
+  },
+  "treasure_hunter": {
+    "idle": [
+      "assets/sprites/treasure_hunter/idle_0.png",
+      "assets/sprites/treasure_hunter/idle_1.png",
+      "assets/sprites/treasure_hunter/idle_2.png",
+      "assets/sprites/treasure_hunter/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/treasure_hunter/walk_0.png",
+      "assets/sprites/treasure_hunter/walk_1.png",
+      "assets/sprites/treasure_hunter/walk_2.png",
+      "assets/sprites/treasure_hunter/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/treasure_hunter/jump_0.png",
+      "assets/sprites/treasure_hunter/jump_1.png",
+      "assets/sprites/treasure_hunter/jump_2.png",
+      "assets/sprites/treasure_hunter/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/treasure_hunter/death_0.png",
+      "assets/sprites/treasure_hunter/death_1.png",
+      "assets/sprites/treasure_hunter/death_2.png",
+      "assets/sprites/treasure_hunter/death_3.png"
+    ]
+  },
+  "mercenary": {
+    "idle": [
+      "assets/sprites/mercenary/idle_0.png",
+      "assets/sprites/mercenary/idle_1.png",
+      "assets/sprites/mercenary/idle_2.png",
+      "assets/sprites/mercenary/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/mercenary/walk_0.png",
+      "assets/sprites/mercenary/walk_1.png",
+      "assets/sprites/mercenary/walk_2.png",
+      "assets/sprites/mercenary/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/mercenary/jump_0.png",
+      "assets/sprites/mercenary/jump_1.png",
+      "assets/sprites/mercenary/jump_2.png",
+      "assets/sprites/mercenary/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/mercenary/death_0.png",
+      "assets/sprites/mercenary/death_1.png",
+      "assets/sprites/mercenary/death_2.png",
+      "assets/sprites/mercenary/death_3.png"
+    ]
+  },
+  "robot": {
+    "idle": [
+      "assets/sprites/robot/idle_0.png",
+      "assets/sprites/robot/idle_1.png",
+      "assets/sprites/robot/idle_2.png",
+      "assets/sprites/robot/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/robot/walk_0.png",
+      "assets/sprites/robot/walk_1.png",
+      "assets/sprites/robot/walk_2.png",
+      "assets/sprites/robot/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/robot/jump_0.png",
+      "assets/sprites/robot/jump_1.png",
+      "assets/sprites/robot/jump_2.png",
+      "assets/sprites/robot/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/robot/death_0.png",
+      "assets/sprites/robot/death_1.png",
+      "assets/sprites/robot/death_2.png",
+      "assets/sprites/robot/death_3.png"
+    ]
+  },
+  "robot_soldier": {
+    "idle": [
+      "assets/sprites/robot_soldier/idle_0.png",
+      "assets/sprites/robot_soldier/idle_1.png",
+      "assets/sprites/robot_soldier/idle_2.png",
+      "assets/sprites/robot_soldier/idle_3.png"
+    ],
+    "walk": [
+      "assets/sprites/robot_soldier/walk_0.png",
+      "assets/sprites/robot_soldier/walk_1.png",
+      "assets/sprites/robot_soldier/walk_2.png",
+      "assets/sprites/robot_soldier/walk_3.png"
+    ],
+    "jump": [
+      "assets/sprites/robot_soldier/jump_0.png",
+      "assets/sprites/robot_soldier/jump_1.png",
+      "assets/sprites/robot_soldier/jump_2.png",
+      "assets/sprites/robot_soldier/jump_3.png"
+    ],
+    "death": [
+      "assets/sprites/robot_soldier/death_0.png",
+      "assets/sprites/robot_soldier/death_1.png",
+      "assets/sprites/robot_soldier/death_2.png",
+      "assets/sprites/robot_soldier/death_3.png"
+    ]
+  }
+}
