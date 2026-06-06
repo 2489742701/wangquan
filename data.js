@@ -77,7 +77,7 @@ function addFloatingText(x, y, text, color) {
 }
 
 function spawnParticles(x, y, color, count, isSmoke) {
-    if (gameState.particles.length > 200) return;
+    if (gameState.particles.length > 100) return;
     for (let i = 0; i < count; i++) {
         let p = {
             wx: x, wy: y,
@@ -138,6 +138,7 @@ function addBuilding(typeId, x, y, team, isInstant = false, gold = 0, groupId = 
     };
     gameState.buildings.push(b);
     for(let i=0; i<bData.w; i++) for(let j=0; j<bData.h; j++) mapGrid[x+i][y+j] = typeId;
+    if (typeof markStaticDirty === 'function') markStaticDirty();
     return b;
 }
 

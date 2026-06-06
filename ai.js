@@ -79,7 +79,7 @@ function update() {
                         if (Math.hypot(tbB.lx - unit.wx, tbB.ly - unit.wy) < 2.5) {
                             unit.path = []; tbB.buildProgress++;
                             if (tbB.selected) updateUI();
-                            if (tbB.buildProgress >= tbB.data.buildTime) { tbB.isBuilt = true; unit.state = 'idle'; }
+                            if (tbB.buildProgress >= tbB.data.buildTime) { tbB.isBuilt = true; unit.state = 'idle'; markStaticDirty(); }
                         } else unit.path = findPath(unit.wx, unit.wy, tbB.lx, tbB.ly);
                     } else unit.state = 'idle';
                     break;
@@ -99,7 +99,7 @@ function update() {
                             if (mine.selected) updateUI();
                             let base = gameState.buildings.find(b => b.typeId === 2 && b.team === 1);
                             if (base) { unit.targetId = base.id; unit.path = findPath(unit.wx, unit.wy, base.lx, base.ly); }
-                            if (mine.goldLeft <= 0) { mapGrid[mine.lx][mine.ly] = 0; gameState.buildings = gameState.buildings.filter(b => b.id !== mine.id); updateUI(); }
+                            if (mine.goldLeft <= 0) { mapGrid[mine.lx][mine.ly] = 0; gameState.buildings = gameState.buildings.filter(b => b.id !== mine.id); markStaticDirty(); updateUI(); }
                         }
                     } else unit.state = 'idle';
                     break;
@@ -136,6 +136,7 @@ function update() {
                                     addFloatingText(tbC.lx, tbC.ly, '+' + goldGain, '#f1c40f');
                                     mapGrid[tbC.lx][tbC.ly] = 0;
                                     gameState.buildings = gameState.buildings.filter(b => b.id !== tbC.id);
+                                    markStaticDirty();
                                     spawnParticles(tbC.lx, tbC.ly, '#7f8c8d', 10, true);
                                     unit.state = 'idle'; unit.targetId = null;
                                 }
